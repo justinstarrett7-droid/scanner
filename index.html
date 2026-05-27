@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Pocket Scanner — Build Guide | Creator Cartel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #06070d;
+    --bg-2: #0c0e1a;
+    --panel: #10131f;
+    --panel-2: #161a2a;
+    --line: rgba(255,255,255,0.06);
+    --line-strong: rgba(255,255,255,0.12);
+    --text: #e8ebf5;
+    --muted: #8a8fa8;
+    --dim: #5b6079;
+    --accent: #ff2d55;
+    --accent-2: #ff5e7d;
+    --neon: #00ffd1;
+    --neon-2: #00b8ff;
+    --gold: #ffcb47;
+    --glow-red: 0 0 24px rgba(255,45,85,0.45), 0 0 60px rgba(255,45,85,0.15);
+    --glow-cyan: 0 0 24px rgba(0,255,209,0.4), 0 0 60px rgba(0,184,255,0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,45,85,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,45,85,0.05) 1px, transparent 1px);
+    background-size: 60px 60px;
+    z-index: -2;
+    pointer-events: none;
+    mask-image: radial-gradient(circle at center, black 0%, transparent 80%);
+    -webkit-mask-image: radial-gradient(circle at center, black 0%, transparent 80%);
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at top left, rgba(255,45,85,0.12), transparent 50%),
+      radial-gradient(ellipse at bottom right, rgba(0,184,255,0.08), transparent 50%);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* Top nav */
+  nav.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    background: rgba(6,7,13,0.7);
+    border-bottom: 1px solid var(--line);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 0.12em;
+    color: var(--text);
+  }
+
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: var(--glow-red);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.85); }
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 28px;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--accent); }
+
+  /* HERO */
+  .hero {
+    min-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 48px;
+    max-width: 1400px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 28px;
+  }
+
+  .eyebrow::before {
+    content: '';
+    width: 32px;
+    height: 1px;
+    background: var(--accent);
+    box-shadow: var(--glow-red);
+  }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(64px, 12vw, 180px);
+    line-height: 0.9;
+    letter-spacing: -0.01em;
+    margin-bottom: 24px;
+  }
+
+  .hero h1 .line-1 { display: block; color: var(--text); }
+  .hero h1 .line-2 {
+    display: block;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 80px rgba(255,45,85,0.3);
+  }
+
+  .hero-sub {
+    font-size: 20px;
+    color: var(--muted);
+    max-width: 720px;
+    margin-bottom: 48px;
+  }
+
+  .hero-sub strong { color: var(--text); font-weight: 500; }
+
+  .hero-meta {
+    display: flex;
+    gap: 48px;
+    flex-wrap: wrap;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .meta-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .meta-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    letter-spacing: 0.05em;
+    color: var(--text);
+  }
+
+  .meta-val.accent { color: var(--accent); }
+  .meta-val.neon { color: var(--neon); }
+
+  /* SECTION HEADER */
+  .section {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 100px 48px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 24px;
+    margin-bottom: 56px;
+    flex-wrap: wrap;
+  }
+
+  .section-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(40px, 6vw, 72px);
+    line-height: 1;
+    letter-spacing: -0.005em;
+  }
+
+  .section-sub {
+    color: var(--muted);
+    font-size: 18px;
+    max-width: 680px;
+    margin-top: 8px;
+  }
+
+  /* SYSTEM DIAGRAM */
+  .system-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    position: relative;
+  }
+
+  .sys-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+
+  .sys-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(255,45,85,0.15);
+  }
+
+  .sys-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+
+  .sys-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 56px;
+    line-height: 1;
+    color: var(--accent);
+    margin-bottom: 16px;
+    text-shadow: 0 0 20px rgba(255,45,85,0.4);
+  }
+
+  .sys-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 0.04em;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .sys-desc {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* STEPS */
+  .step {
+    background: linear-gradient(180deg, var(--panel) 0%, var(--bg-2) 100%);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 48px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .step::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px;
+    height: 100%;
+    background: linear-gradient(180deg, var(--accent), transparent 80%);
+  }
+
+  .step-head {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+  }
+
+  .step-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 120px;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 60px rgba(255,45,85,0.3);
+  }
+
+  .step-label {
+    flex: 1;
+    min-width: 280px;
+  }
+
+  .step-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 8px;
+  }
+
+  .step-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(32px, 4vw, 52px);
+    line-height: 1;
+    letter-spacing: 0.005em;
+  }
+
+  .step-body {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .substep {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px;
+    transition: all 0.3s;
+  }
+
+  .substep:hover {
+    border-color: rgba(255,45,85,0.3);
+    background: rgba(255,45,85,0.03);
+  }
+
+  .substep-num {
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--bg);
+    text-align: center;
+    line-height: 28px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    box-shadow: 0 0 16px rgba(255,45,85,0.4);
+  }
+
+  .substep-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 0.04em;
+    margin-bottom: 10px;
+    color: var(--text);
+  }
+
+  .substep-text {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .substep-text strong { color: var(--text); }
+
+  /* PROMPT BLOCKS */
+  .prompt-section {
+    margin-top: 28px;
+  }
+
+  .prompt-intro {
+    color: var(--muted);
+    font-size: 16px;
+    margin-bottom: 24px;
+    max-width: 800px;
+  }
+
+  .prompt-block {
+    background: #0a0c14;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+
+  .prompt-block:hover { border-color: var(--line-strong); }
+
+  .prompt-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 22px;
+    cursor: pointer;
+    user-select: none;
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--line);
+    transition: background 0.2s;
+  }
+
+  .prompt-header:hover { background: rgba(255,45,85,0.05); }
+
+  .prompt-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .prompt-circle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--accent);
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 12px rgba(255,45,85,0.3);
+  }
+
+  .prompt-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .copy-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--neon);
+    background: transparent;
+    border: 1px solid rgba(0,255,209,0.3);
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .copy-btn:hover {
+    background: rgba(0,255,209,0.1);
+    border-color: var(--neon);
+    box-shadow: 0 0 16px rgba(0,255,209,0.3);
+  }
+
+  .copy-btn.copied { color: var(--neon); background: rgba(0,255,209,0.15); }
+
+  .chevron {
+    color: var(--muted);
+    transition: transform 0.3s;
+    font-size: 14px;
+  }
+
+  .prompt-block.open .chevron { transform: rotate(180deg); }
+
+  .prompt-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+  }
+
+  .prompt-block.open .prompt-body { max-height: 2000px; }
+
+  .prompt-content {
+    padding: 22px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #c4c9dc;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .prompt-content .hl { color: var(--accent); font-weight: 700; }
+  .prompt-content .var { color: var(--neon); }
+  .prompt-content .comment { color: var(--dim); font-style: italic; }
+
+  /* RESULTS */
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 24px;
+  }
+
+  .result-card {
+    background: linear-gradient(160deg, var(--panel) 0%, var(--bg-2) 100%);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(255,45,85,0.15), transparent 70%);
+    pointer-events: none;
+  }
+
+  .result-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+  }
+
+  .result-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 96px;
+    line-height: 1;
+    color: var(--text);
+    margin-bottom: 4px;
+    text-shadow: 0 0 40px rgba(255,45,85,0.2);
+  }
+
+  .result-num .small {
+    font-size: 32px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  .result-unit {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 24px;
+    letter-spacing: 0.08em;
+  }
+
+  .result-text {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .result-text strong { color: var(--text); }
+
+  /* PATHS / CTA */
+  .paths {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .path {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+
+  .path.elite {
+    border-color: rgba(255,45,85,0.4);
+    background: linear-gradient(160deg, rgba(255,45,85,0.08) 0%, var(--panel) 60%);
+  }
+
+  .path:hover { transform: translateY(-4px); }
+  .path.elite:hover { box-shadow: 0 20px 60px rgba(255,45,85,0.2); border-color: var(--accent); }
+
+  .path-tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 6px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 100px;
+    margin-bottom: 24px;
+  }
+
+  .path.elite .path-tag {
+    color: var(--accent);
+    border-color: rgba(255,45,85,0.5);
+    background: rgba(255,45,85,0.08);
+  }
+
+  .path-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 44px;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    margin-bottom: 16px;
+  }
+
+  .path-desc {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 32px;
+  }
+
+  .path-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 0.04em;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+
+  .path.elite .path-price { color: var(--accent); }
+
+  .price-strike {
+    font-size: 18px;
+    color: var(--dim);
+    text-decoration: line-through;
+    margin-right: 8px;
+  }
+
+  /* TIPS / FOOTER */
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 32px;
+  }
+
+  .tip {
+    background: rgba(0,255,209,0.03);
+    border: 1px solid rgba(0,255,209,0.15);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .tip-arrow {
+    color: var(--neon);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .tip-text {
+    font-size: 14px;
+    color: #b8c0d9;
+    line-height: 1.5;
+  }
+
+  /* SCHEDULE OPTIONS */
+  .schedule-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+  }
+
+  .schedule {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 28px;
+    position: relative;
+    transition: all 0.3s;
+  }
+
+  .schedule.recommended {
+    border-color: rgba(255,45,85,0.4);
+    background: rgba(255,45,85,0.05);
+  }
+
+  .schedule.recommended::before {
+    content: 'RECOMMENDED';
+    position: absolute;
+    top: -10px;
+    left: 20px;
+    background: var(--accent);
+    color: var(--bg);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+
+  .sched-time {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--text);
+    margin-bottom: 8px;
+    letter-spacing: 0.02em;
+  }
+
+  .sched-desc {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 60px 48px;
+    text-align: center;
+    color: var(--dim);
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  footer .accent { color: var(--accent); }
+
+  /* ANIMATIONS */
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* MOBILE */
+  @media (max-width: 768px) {
+    nav.topbar { padding: 14px 20px; }
+    .nav-links { display: none; }
+    .section, .hero { padding-left: 24px; padding-right: 24px; }
+    .system-grid { grid-template-columns: 1fr 1fr; }
+    .paths { grid-template-columns: 1fr; }
+    .step { padding: 28px; }
+    .step-num { font-size: 80px; }
+    .hero-meta { gap: 24px; }
+    .result-num { font-size: 72px; }
+  }
+
+  @media (max-width: 480px) {
+    .system-grid { grid-template-columns: 1fr; }
+  }
+
+  /* PRINT */
+  @media print {
+    body::before, body::after { display: none; }
+    nav.topbar { position: static; }
+    .prompt-body { max-height: none !important; }
+    .copy-btn, .chevron { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="brand">
+    <span class="brand-dot"></span>
+    CREATOR CARTEL <span style="color: var(--accent);">//</span> POCKET SCANNER
+  </div>
+  <div class="nav-links">
+    <a href="#system">System</a>
+    <a href="#steps">Steps</a>
+    <a href="#results">Results</a>
+    <a href="#go">Execute</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="eyebrow">Creator Cartel — Build Guide</div>
+  <h1>
+    <span class="line-1">AI POCKET</span>
+    <span class="line-2">SCANNER.</span>
+  </h1>
+  <p class="hero-sub">
+    How to build your own <strong>automated topic research tool</strong> — a scheduled AI task that scans the web for pocket topics in your niche and delivers them straight to your Discord DM, every single day.
+  </p>
+  <div class="hero-meta">
+    <div class="meta-item">
+      <span class="meta-label">Build Time</span>
+      <span class="meta-val">~30 min</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Steps</span>
+      <span class="meta-val accent">5</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Output</span>
+      <span class="meta-val neon">Daily DMs</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Cost</span>
+      <span class="meta-val">$0 DIY</span>
+    </div>
+  </div>
+</section>
+
+<!-- SYSTEM OVERVIEW -->
+<section class="section" id="system">
+  <div class="section-header">
+    <div>
+      <div class="section-num">// THE END RESULT</div>
+      <h2 class="section-title">What You're Building</h2>
+      <p class="section-sub">Four moving parts. They all sit inside Claude Cowork and fire on a schedule you set.</p>
+    </div>
+  </div>
+
+  <div class="system-grid">
+    <div class="sys-card">
+      <div class="sys-num">①</div>
+      <div class="sys-name">Cowork Task</div>
+      <div class="sys-desc">The AI brain. Your custom prompt lives inside a scheduled task.</div>
+    </div>
+    <div class="sys-card">
+      <div class="sys-num">②</div>
+      <div class="sys-name">Scanner Prompt</div>
+      <div class="sys-desc">Niche rules, sources, content buckets, output format. The instructions.</div>
+    </div>
+    <div class="sys-card">
+      <div class="sys-num">③</div>
+      <div class="sys-name">Discord Bot</div>
+      <div class="sys-desc">Delivers the topics straight to your DM. No more checking apps.</div>
+    </div>
+    <div class="sys-card">
+      <div class="sys-num">④</div>
+      <div class="sys-name">Scheduled Trigger</div>
+      <div class="sys-desc">Set it once. Runs automatically at your chosen time, every day.</div>
+    </div>
+  </div>
+</section>
+
+<!-- STEP 1 -->
+<section class="section" id="steps">
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">01</div>
+      <div class="step-label">
+        <div class="step-eyebrow">Step 1 of 5</div>
+        <div class="step-title">Create a New Task in Cowork</div>
+      </div>
+    </div>
+
+    <div class="step-body">
+      <div class="substep">
+        <span class="substep-num">1</span>
+        <div class="substep-title">Open Claude Cowork</div>
+        <p class="substep-text">Launch the Cowork desktop app on your Mac or PC. This is where all your tasks live.</p>
+      </div>
+      <div class="substep">
+        <span class="substep-num">2</span>
+        <div class="substep-title">Click "New Task"</div>
+        <p class="substep-text">Hit the <strong>+ button</strong> or <strong>New Task</strong> option. Name it something like <em>"Topic Scanner — Your Channel Name."</em></p>
+      </div>
+      <div class="substep">
+        <span class="substep-num">3</span>
+        <div class="substep-title">Choose Your Schedule</div>
+        <p class="substep-text">Cowork lets you schedule tasks at any interval. Set it to <strong>9 AM daily</strong>, every 2 hours — whatever fits your workflow.</p>
+      </div>
+      <div class="substep">
+        <span class="substep-num">4</span>
+        <div class="substep-title">Leave the Prompt Blank</div>
+        <p class="substep-text">We'll fill that in on the next step. For now, just get the task created and named.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">02</div>
+      <div class="step-label">
+        <div class="step-eyebrow">Step 2 of 5</div>
+        <div class="step-title">Write Your Scanner Prompt</div>
+      </div>
+    </div>
+
+    <p class="prompt-intro">This is the most important step. Your prompt is what makes the scanner work. Click each block to expand and copy the template — replace anything in <span style="color: var(--neon);">[brackets]</span> with your own info.</p>
+
+    <div class="prompt-section">
+      <!-- PROMPT 1 -->
+      <div class="prompt-block">
+        <div class="prompt-header" onclick="togglePrompt(this)">
+          <div class="prompt-title">
+            <span class="prompt-circle">①</span>
+            Identity + Job
+          </div>
+          <div class="prompt-actions">
+            <button class="copy-btn" onclick="copyPrompt(event, 'p1')">Copy</button>
+            <span class="chevron">▼</span>
+          </div>
+        </div>
+        <div class="prompt-body">
+          <div class="prompt-content" id="p1">You are a <span class="var">[YOUR NICHE]</span> trending topic scanner for <span class="var">[YOUR NAME]</span>.
+
+Your job: find 3–5 of the freshest topics that match <span class="var">[YOUR FORMULA]</span> exactly.
+
+<span class="var">[YOUR NAME]</span> needs to be first to upload. <span class="hl">Speed is everything.</span></div>
+        </div>
+      </div>
+
+      <!-- PROMPT 2 -->
+      <div class="prompt-block">
+        <div class="prompt-header" onclick="togglePrompt(this)">
+          <div class="prompt-title">
+            <span class="prompt-circle">②</span>
+            Hard Rules (Non-Negotiable)
+          </div>
+          <div class="prompt-actions">
+            <button class="copy-btn" onclick="copyPrompt(event, 'p2')">Copy</button>
+            <span class="chevron">▼</span>
+          </div>
+        </div>
+        <div class="prompt-body">
+          <div class="prompt-content" id="p2"><span class="hl">HARD RULES:</span>
+
+1. <span class="hl">48-hour freshness rule</span> — topics must be from the last 48 hours
+
+2. <span class="hl">Named personality required</span> — must be someone your audience knows
+
+3. <span class="hl">Clip must exist</span> — real video footage must be available as b-roll
+
+4. <span class="hl">Clear [NICHE] angle</span> — must fit one of your proven content buckets</div>
+        </div>
+      </div>
+
+      <!-- PROMPT 3 -->
+      <div class="prompt-block">
+        <div class="prompt-header" onclick="togglePrompt(this)">
+          <div class="prompt-title">
+            <span class="prompt-circle">③</span>
+            Content Buckets
+          </div>
+          <div class="prompt-actions">
+            <button class="copy-btn" onclick="copyPrompt(event, 'p3')">Copy</button>
+            <span class="chevron">▼</span>
+          </div>
+        </div>
+        <div class="prompt-body">
+          <div class="prompt-content" id="p3"><span class="hl">CONTENT BUCKETS</span> (every topic must fit one):
+
+Bucket 1: <span class="var">[Your bucket — e.g. Celebrity hypocrisy]</span>
+Bucket 2: <span class="var">[Your bucket — e.g. Cancel culture backfire]</span>
+Bucket 3: <span class="var">[Your bucket — e.g. Underdog vs establishment]</span>
+Bucket 4: <span class="var">[Your bucket — add as many as you need]</span>
+Bucket 5: <span class="var">[Your bucket]</span>
+
+<span class="comment"># List ALL your proven formats. The more specific, the better the scanner gets.</span></div>
+        </div>
+      </div>
+
+      <!-- PROMPT 4 -->
+      <div class="prompt-block">
+        <div class="prompt-header" onclick="togglePrompt(this)">
+          <div class="prompt-title">
+            <span class="prompt-circle">④</span>
+            Tiered Sources
+          </div>
+          <div class="prompt-actions">
+            <button class="copy-btn" onclick="copyPrompt(event, 'p4')">Copy</button>
+            <span class="chevron">▼</span>
+          </div>
+        </div>
+        <div class="prompt-body">
+          <div class="prompt-content" id="p4"><span class="hl">TIER 1</span> (check first): X/Twitter — viral clips, trending accounts in your niche
+
+<span class="hl">TIER 2</span>: Right/Left leaning news relevant to your niche — specific publications
+
+<span class="hl">TIER 3</span>: Mainstream entertainment — Variety, Hollywood Reporter, etc.
+
+<span class="hl">TIER 4</span>: YouTube competitors — search last 24hr uploads from channels like yours
+
+<span class="comment"># Order matters. Tier 1 first, always.</span></div>
+        </div>
+      </div>
+
+      <!-- PROMPT 5 -->
+      <div class="prompt-block">
+        <div class="prompt-header" onclick="togglePrompt(this)">
+          <div class="prompt-title">
+            <span class="prompt-circle">⑤</span>
+            Ranking Criteria
+          </div>
+          <div class="prompt-actions">
+            <button class="copy-btn" onclick="copyPrompt(event, 'p5')">Copy</button>
+            <span class="chevron">▼</span>
+          </div>
+        </div>
+        <div class="prompt-body">
+          <div class="prompt-content" id="p5">Rank each topic:
+
+<span class="hl">Freshness (1–10)</span> + <span class="hl">Viral potential (1–10)</span> + <span class="hl">Clip availability (Y/N)</span>
+
+Only surface topics that score <span class="hl">15+ combined.</span>
+
+<span class="hl">Skip anything without a clip.</span></div>
+        </div>
+      </div>
+
+      <!-- PROMPT 6 -->
+      <div class="prompt-block">
+        <div class="prompt-header" onclick="togglePrompt(this)">
+          <div class="prompt-title">
+            <span class="prompt-circle">⑥</span>
+            Output Format
+          </div>
+          <div class="prompt-actions">
+            <button class="copy-btn" onclick="copyPrompt(event, 'p6')">Copy</button>
+            <span class="chevron">▼</span>
+          </div>
+        </div>
+        <div class="prompt-body">
+          <div class="prompt-content" id="p6">For each topic output:
+
+<span class="hl">TOPIC TITLE</span> | <span class="hl">WHY IT'S HOT</span> | <span class="hl">CLIP SOURCE</span> | <span class="hl">CONTENT BUCKET</span> | <span class="hl">SUGGESTED TITLE ANGLE</span>
+
+<span class="comment"># This is what hits your Discord DM every day. Clean, scannable, ready to film.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">03</div>
+      <div class="step-label">
+        <div class="step-eyebrow">Step 3 of 5</div>
+        <div class="step-title">Train It On Your Methodology</div>
+      </div>
+    </div>
+
+    <p class="prompt-intro">This is what separates a generic AI tool from one that actually thinks like you.</p>
+
+    <div class="step-body">
+      <div class="substep">
+        <span class="substep-num">◈</span>
+        <div class="substep-title">Talk to It First</div>
+        <p class="substep-text">Start a conversation and tell it to interview you. Say: <em>"Ask me questions to fully understand how I pick topics and what makes a good video for my channel."</em> Answer everything honestly and in detail.</p>
+      </div>
+      <div class="substep">
+        <span class="substep-num">◈</span>
+        <div class="substep-title">Paste Your Transcripts</div>
+        <p class="substep-text">Best-performing video transcripts. Coaching call recordings. Any written content explaining your framework. <strong>The more context it has, the more it thinks like you.</strong></p>
+      </div>
+      <div class="substep">
+        <span class="substep-num">◈</span>
+        <div class="substep-title">Test It and Correct It</div>
+        <p class="substep-text">Run it a few times. When it surfaces a topic you wouldn't use — <strong>tell it exactly why.</strong> When it finds a great one — reinforce that too. It learns from your feedback in real time.</p>
+      </div>
+      <div class="substep">
+        <span class="substep-num">◈</span>
+        <div class="substep-title">The Goal</div>
+        <p class="substep-text">You want it to <strong>reject topics on its own</strong> that you would reject. That only happens when it understands your voice, audience, and content philosophy — not just your niche.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">04</div>
+      <div class="step-label">
+        <div class="step-eyebrow">Step 4 of 5</div>
+        <div class="step-title">Connect Discord Delivery</div>
+      </div>
+    </div>
+
+    <p class="prompt-intro">So the topics hit your DM automatically — not just a Cowork notification.</p>
+
+    <div class="step-body">
+      <div class="substep">
+        <span class="substep-num">1</span>
+        <div class="substep-title">Create a Discord Bot</div>
+        <p class="substep-text">Go to <strong>discord.com/developers</strong> → New Application → Bot. Name it. Copy your <strong>Bot Token</strong> — you'll need this.</p>
+      </div>
+      <div class="substep">
+        <span class="substep-num">2</span>
+        <div class="substep-title">Get Your Claude API Key</div>
+        <p class="substep-text">Go to <strong>console.anthropic.com</strong> → API Keys → Create Key. Copy it. This lets Cowork call Claude to run your prompt.</p>
+      </div>
+      <div class="substep">
+        <span class="substep-num">3</span>
+        <div class="substep-title">Add Keys to Cowork</div>
+        <p class="substep-text">In your Cowork task settings, paste your <strong>Discord Bot Token</strong> and <strong>Claude API Key</strong> where prompted. Cowork handles the connection.</p>
+      </div>
+      <div class="substep">
+        <span class="substep-num">4</span>
+        <div class="substep-title">Set the DM Target</div>
+        <p class="substep-text">Tell Cowork which Discord user ID to DM. Discord → Settings → Advanced → <strong>Enable Developer Mode</strong> → Right-click your username → Copy ID.</p>
+      </div>
+      <div class="substep">
+        <span class="substep-num">5</span>
+        <div class="substep-title">Test It</div>
+        <p class="substep-text">Run the task manually once and confirm you get a DM. <strong>If it fires, you're connected.</strong> If not, double-check your Bot Token and DM permissions.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 5 -->
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">05</div>
+      <div class="step-label">
+        <div class="step-eyebrow">Step 5 of 5</div>
+        <div class="step-title">Schedule & Let It Run</div>
+      </div>
+    </div>
+
+    <p class="prompt-intro">Cowork scheduling options — pick what fits your upload cadence.</p>
+
+    <div class="schedule-grid">
+      <div class="schedule recommended">
+        <div class="sched-time">9 AM Daily</div>
+        <p class="sched-desc">Best for most creators. Wake up to fresh topics every morning. Plenty of time to script, record, and post the same day.</p>
+      </div>
+      <div class="schedule">
+        <div class="sched-time">Every 2 Hours</div>
+        <p class="sched-desc">Good for news-heavy niches where stories go stale fast. More DMs, more options, more speed.</p>
+      </div>
+      <div class="schedule">
+        <div class="sched-time">Custom</div>
+        <p class="sched-desc">Set any interval — every 20 min, twice a day, whatever fits your upload schedule. Total control.</p>
+      </div>
+    </div>
+
+    <div class="tips-grid">
+      <div class="tip">
+        <span class="tip-arrow">→</span>
+        <span class="tip-text">Let it run 3–5 times before judging quality — it improves as it learns your feedback.</span>
+      </div>
+      <div class="tip">
+        <span class="tip-arrow">→</span>
+        <span class="tip-text">When a topic misses, reply to the DM explaining why — that trains it further.</span>
+      </div>
+      <div class="tip">
+        <span class="tip-arrow">→</span>
+        <span class="tip-text">Keep Claude Cowork open and your Mac/PC running so scheduled tasks fire.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section class="section" id="results">
+  <div class="section-header">
+    <div>
+      <div class="section-num">// PROOF</div>
+      <h2 class="section-title">Does It Work?</h2>
+      <p class="section-sub">Here's what the scanner running daily has done. Same exact framework you just learned.</p>
+    </div>
+  </div>
+
+  <div class="results-grid">
+    <div class="result-card">
+      <div class="result-tag">Justin — Creator Cartel</div>
+      <div class="result-num">$8,000<span class="small">/mo</span></div>
+      <div class="result-unit">Pure AdSense Profit</div>
+      <p class="result-text">Across <strong>multiple faceless channels</strong>. The Pocket System + the scanner running daily is the entire engine.</p>
+    </div>
+    <div class="result-card">
+      <div class="result-tag">Dylan — Political Commentary</div>
+      <div class="result-num">$1,000</div>
+      <div class="result-unit">In First 3 Days Monetized</div>
+      <p class="result-text"><strong>Zero YouTube knowledge</strong> when we started. Monetized in under 2 weeks. $1K AdSense in his first 3 days using this exact scanner.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PATHS / CTA -->
+<section class="section" id="go">
+  <div class="section-header">
+    <div>
+      <div class="section-num">// NOW GO EXECUTE</div>
+      <h2 class="section-title">You Have Everything.</h2>
+      <p class="section-sub">Two ways to get this scanner running on your channel by the end of the week.</p>
+    </div>
+  </div>
+
+  <div class="paths">
+    <div class="path">
+      <span class="path-tag">Path A — DIY</span>
+      <div class="path-title">Build It Yourself</div>
+      <p class="path-desc">You have the full framework. Create your Cowork task, write your prompt using the templates above, connect Discord, schedule it. It's all here — go build it.</p>
+      <div class="path-price">100% Free</div>
+    </div>
+    <div class="path elite">
+      <span class="path-tag">Path B — Done For You</span>
+      <div class="path-title">Let Me Build It</div>
+      <p class="path-desc">My Claude is already trained on years of my methodology, transcripts, and coaching calls. I'll build your scanner, configure it for your niche, and hand it to you ready to run.</p>
+      <div class="path-price"><span class="price-strike">$200 setup</span> Setup Waived — $97/mo</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Creator Cartel <span class="accent">//</span> AI Pocket Scanner <span class="accent">//</span> Build Guide
+</footer>
+
+<script>
+  function togglePrompt(header) {
+    const block = header.parentElement;
+    block.classList.toggle('open');
+  }
+
+  function copyPrompt(e, id) {
+    e.stopPropagation();
+    const text = document.getElementById(id).innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = e.target;
+      const orig = btn.textContent;
+      btn.textContent = 'Copied ✓';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove('copied');
+      }, 1600);
+    });
+  }
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.step, .sys-card, .result-card, .path').forEach(el => {
+    el.classList.add('reveal');
+    observer.observe(el);
+  });
+
+  // Smooth scroll for nav
+  document.querySelectorAll('.nav-links a').forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>
+
+</body>
+</html>
